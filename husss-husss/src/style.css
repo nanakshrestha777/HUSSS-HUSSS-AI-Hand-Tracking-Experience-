@@ -86,3 +86,20 @@ button:disabled {
 #output {
   pointer-events: none;
 }
+
+#gesture-label {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+
+  padding: 12px 20px;
+  background: rgba(0, 0, 0, 0.75);
+
+  color: #00ff99;
+  font-size: 22px;
+  font-weight: bold;
+  border-radius: 10px;
+  border: 1px solid #00ff99;
+  pointer-events: none;
+}

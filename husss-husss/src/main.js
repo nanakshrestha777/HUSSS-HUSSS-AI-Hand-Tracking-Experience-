@@ -97,6 +97,10 @@ function detectHands() {
 
       // Draw every detected hand
       for (const landmarks of results.landmarks) {
+        const gesture = recognizeGesture(landmarks);
+        document.getElementById('gesture-label').textContent = gesture;
+
+        console.log('Gesture: ', gesture);
 
         // Draw hand skeleton
         drawingUtils.drawConnectors(
@@ -121,11 +125,76 @@ function detectHands() {
 
     } else {
       status.textContent = 'No hand detected. Show your hand!';
+
+      document.getElementById("gesture-label").textContent = "waiting for gesture ...";
     }
   }
 
   requestAnimationFrame(detectHands);
 }
+
+function isFingerExtended(landmarks, tipIndex, jointIndex) {
+  const tip = landmarks[tipIndex];
+  const joint = landmarks[jointIndex];
+
+  return tip.y < joint.y;
+
+}
+
+function calculateDistance(point1, point2) {
+  const dx = point1.x - point2.x;
+  const dy = point1.y - point2.y;
+
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+function isPinching(landmarks) {
+  const thumbTip = landmarks[4];
+  const indexTip = landmarks[8];
+
+  const distance = calculateDistance(thumbTip, indexTip);
+
+  return distance < 0.05;
+}
+
+
+function recognizeGesture(landmarks) {
+
+
+  if (isPinching(landmarks)) {
+    return 'PINCH';
+
+  }
+
+  const index = isFingerExtended(landmarks, 8, 6);
+  const middle = isFingerExtended(landmarks, 12, 10);
+  const ring = isFingerExtended(landmarks, 16, 14);
+  const little = isFingerExtended(landmarks, 20, 18);
+  
+
+  console.log({
+    index,
+    middle,
+    ring,
+    little
+  });
+
+  if (index && middle && ring && little) {
+    return 'OPEN PALM';
+  }
+
+  if (!index && !middle && !ring && !little) {
+    return 'FIST';
+  }
+
+  if (index && !middle && !ring && !little) {
+    return 'POINTING';
+  }
+
+
+  return 'UNKNOWN';
+}
+
 
 // Button event
 startButton.addEventListener('click', startCamera);
