@@ -1,16 +1,18 @@
 
 import './style.css';
 import * as THREE from 'three';
-
+import { createPlayer} from './game/player.js'
+import { startCamera}  from './tracking/camera.js'
 // Game container and canvas
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
+
 
 // Create the Three.js scene
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10182a);
 scene.fog = new THREE.Fog(0x10182a, 20, 100);
-
+const player = createPlayer(scene);
 // Create camera
 const camera = new THREE.PerspectiveCamera(
   65,
@@ -113,7 +115,6 @@ function animate() {
 
 animate();
 
-// Keep the scene responsive
 window.addEventListener('resize', () => {
   const width = gameContainer.clientWidth;
   const height = gameContainer.clientHeight;
@@ -122,4 +123,21 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
 
   renderer.setSize(width, height);
+});
+
+const video = document.getElementById('webcam');
+const startButton = document.getElementById('start-camera');
+const status = document.getElementById('status');
+
+startButton.addEventListener('click', async () => {
+  startButton.disabled = true;
+  status.textContent = 'Starting camera...';
+
+  try {
+    await startCamera(video);
+    status.textContent = 'Camera connected successfully!';
+  } catch (error) {
+    status.textContent = 'Unable to start camera. Check permission.';
+    startButton.disabled = false;
+  }
 });
