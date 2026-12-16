@@ -1,200 +1,125 @@
 
 import './style.css';
+import * as THREE from 'three';
 
-import {
-  FilesetResolver,
-  HandLandmarker,
-  DrawingUtils
-} from '@mediapipe/tasks-vision';
+// Game container and canvas
+const gameContainer = document.getElementById('game-container');
+const canvas = document.getElementById('game-canvas');
 
-// HTML elements
-const video = document.getElementById('webcam');
-const canvas = document.getElementById('output');
-const ctx = canvas.getContext('2d');
+// Create the Three.js scene
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x10182a);
+scene.fog = new THREE.Fog(0x10182a, 20, 100);
 
-const startButton = document.getElementById('start-camera');
-const status = document.getElementById('status');
+// Create camera
+const camera = new THREE.PerspectiveCamera(
+  65,
+  gameContainer.clientWidth / gameContainer.clientHeight,
+  0.1,
+  200
+);
 
-let handLandmarker;
-let drawingUtils;
+camera.position.set(0, 5, 11);
+camera.lookAt(0, 0, -5);
 
-// Initialize MediaPipe AI
-async function initializeAI() {
-  status.textContent = 'Loading AI model...';
+// Create renderer
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true
+});
 
-  const vision = await FilesetResolver.forVisionTasks(
-    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
-  );
+renderer.setSize(
+  gameContainer.clientWidth,
+  gameContainer.clientHeight
+);
 
-  handLandmarker = await HandLandmarker.createFromOptions(
-    vision,
-    {
-      baseOptions: {
-        modelAssetPath: '/models/hand_landmarker.task',
-        delegate: 'GPU'
-      },
-      runningMode: 'VIDEO',
-      numHands: 2
-    }
-  );
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  drawingUtils = new DrawingUtils(ctx);
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
+scene.add(ambientLight);
 
-  status.textContent = 'AI model loaded!';
-}
+const sunLight = new THREE.DirectionalLight(0xffffff, 2);
+sunLight.position.set(5, 10, 5);
+scene.add(sunLight);
 
-// Start webcam
-async function startCamera() {
-  try {
-    startButton.disabled = true;
-    status.textContent = 'Starting camera...';
+// Ground
+const groundGeometry = new THREE.PlaneGeometry(30, 120);
+const groundMaterial = new THREE.MeshStandardMaterial({
+  color: 0x202c3c
+});
 
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        width: 1280,
-        height: 720
-      },
-      audio: false
-    });
+const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -35;
+scene.add(ground);
 
-    video.srcObject = stream;
-
-    await video.play();
-
-    // Match canvas resolution to camera resolution
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    await initializeAI();
-
-    status.textContent = 'Show your hand to the camera!';
-
-    detectHands();
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = 'Error: ' + error.message;
-    startButton.disabled = false;
-  }
-}
-
-// Detect hands continuously
-function detectHands() {
-  if (video.readyState >= 2) {
-
-    const results = handLandmarker.detectForVideo(
-      video,
-      performance.now()
-    );
-
-    // Clear previous frame drawings
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (results.landmarks.length > 0) {
-
-      status.textContent =
-        `Detected ${results.landmarks.length} hand(s)`;
-
-      // Draw every detected hand
-      for (const landmarks of results.landmarks) {
-        const gesture = recognizeGesture(landmarks);
-        document.getElementById('gesture-label').textContent = gesture;
-
-        console.log('Gesture: ', gesture);
-
-        // Draw hand skeleton
-        drawingUtils.drawConnectors(
-          landmarks,
-          HandLandmarker.HAND_CONNECTIONS,
-          {
-            color: '#00FF00',
-            lineWidth: 4
-          }
-        );
-
-        // Draw landmark points
-        drawingUtils.drawLandmarks(
-          landmarks,
-          {
-            color: '#FF0000',
-            lineWidth: 2,
-            radius: 5
-          }
-        );
-      }
-
-    } else {
-      status.textContent = 'No hand detected. Show your hand!';
-
-      document.getElementById("gesture-label").textContent = "waiting for gesture ...";
-    }
-  }
-
-  requestAnimationFrame(detectHands);
-}
-
-function isFingerExtended(landmarks, tipIndex, jointIndex) {
-  const tip = landmarks[tipIndex];
-  const joint = landmarks[jointIndex];
-
-  return tip.y < joint.y;
-
-}
-
-function calculateDistance(point1, point2) {
-  const dx = point1.x - point2.x;
-  const dy = point1.y - point2.y;
-
-  return Math.sqrt(dx * dx + dy * dy);
-}
-
-function isPinching(landmarks) {
-  const thumbTip = landmarks[4];
-  const indexTip = landmarks[8];
-
-  const distance = calculateDistance(thumbTip, indexTip);
-
-  return distance < 0.05;
-}
-
-
-function recognizeGesture(landmarks) {
-
-
-  if (isPinching(landmarks)) {
-    return 'PINCH';
-
-  }
-
-  const index = isFingerExtended(landmarks, 8, 6);
-  const middle = isFingerExtended(landmarks, 12, 10);
-  const ring = isFingerExtended(landmarks, 16, 14);
-  const little = isFingerExtended(landmarks, 20, 18);
-  
-
-  console.log({
-    index,
-    middle,
-    ring,
-    little
+// Create railway tracks
+function createTrack(xPosition) {
+  const railGeometry = new THREE.BoxGeometry(0.12, 0.15, 120);
+  const railMaterial = new THREE.MeshStandardMaterial({
+    color: 0x8c9aaa,
+    metalness: 0.7,
+    roughness: 0.3
   });
 
-  if (index && middle && ring && little) {
-    return 'OPEN PALM';
-  }
-
-  if (!index && !middle && !ring && !little) {
-    return 'FIST';
-  }
-
-  if (index && !middle && !ring && !little) {
-    return 'POINTING';
-  }
-
-
-  return 'UNKNOWN';
+  const rail = new THREE.Mesh(railGeometry, railMaterial);
+  rail.position.set(xPosition, 0.12, -35);
+  scene.add(rail);
 }
 
+// Three lanes
+const laneWidth = 2.5;
 
-// Button event
-startButton.addEventListener('click', startCamera);
+[-1, 1].forEach((lane) => {
+  createTrack(lane * laneWidth - 0.8);
+  createTrack(lane * laneWidth + 0.8);
+});
+
+// Sleepers across the railway
+const sleeperGeometry = new THREE.BoxGeometry(7.5, 0.12, 0.35);
+const sleeperMaterial = new THREE.MeshStandardMaterial({
+  color: 0x594738
+});
+
+for (let z = 5; z > -100; z -= 2) {
+  const sleeper = new THREE.Mesh(sleeperGeometry, sleeperMaterial);
+  sleeper.position.set(0, 0.05, z);
+  scene.add(sleeper);
+}
+
+// Lane markers
+const markerMaterial = new THREE.MeshStandardMaterial({
+  color: 0x00e5a0,
+  emissive: 0x005c40
+});
+
+for (const x of [-laneWidth / 2, laneWidth / 2]) {
+  const marker = new THREE.Mesh(
+    new THREE.BoxGeometry(0.04, 0.03, 120),
+    markerMaterial
+  );
+
+  marker.position.set(x, 0.02, -35);
+  scene.add(marker);
+}
+
+// Animation loop
+function animate() {
+  requestAnimationFrame(animate);
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// Keep the scene responsive
+window.addEventListener('resize', () => {
+  const width = gameContainer.clientWidth;
+  const height = gameContainer.clientHeight;
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+});
