@@ -1,29 +1,62 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>husss-husss - Hand Tracking</title>
+    <title>Motion Surfer</title>
   </head>
+
   <body>
     <div id="app">
-      <h1>HUSS HUSS</h1>
-      <!-- <p>AI Hand Tracking Experience</p> -->
 
-      <div class="camera-container">
-        <video id="webcam" autoplay playsinline muted></video>
-        <canvas id="output"></canvas>
-        <div id="gesture-label">Waiting for gesture...</div>
+      <header class="game-header">
+        <div>
+          <h1>MOTION <span>SURFER</span></h1>
+          <p>Move your body. Control your game.</p>
+        </div>
 
+        <div class="score-panel">
+          <span>SCORE</span>
+          <strong id="score">000000</strong>
+        </div>
+      </header>
+
+      <main class="game-wrapper">
+
+        <!-- 3D Game Area -->
+        <div id="game-container">
+          <canvas id="game-canvas"></canvas>
+
+          <div class="game-message" id="game-message">
+            <h2>READY TO RUN?</h2>
+            <p>Use your body to control the runner.</p>
+          </div>
+
+          <!-- Camera Preview -->
+          <div class="camera-container">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="output"></canvas>
+            <div id="gesture-label">Waiting for tracking...</div>
+          </div>
+
+          <div class="game-controls">
+            <span>← LEAN LEFT</span>
+            <span>JUMP ↑</span>
+            <span>LEAN RIGHT →</span>
+            <span>CROUCH ↓</span>
+          </div>
+        </div>
+
+      </main>
+
+      <div class="bottom-panel">
+        <button id="start-camera">START CAMERA</button>
+        <p id="status">Camera not started</p>
       </div>
 
-      <button id="start-camera">Start HUSS-HUSS</button>
-      <p id="status">Waiting...</p>
-
-
-
     </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
