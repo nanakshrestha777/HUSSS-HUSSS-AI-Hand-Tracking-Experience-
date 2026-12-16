@@ -1,0 +1,105 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#app {
+  text-align: center;
+  width: 90%;
+  max-width: 800px;
+}
+
+h1 {
+  font-size: 42px;
+  letter-spacing: 5px;
+  margin-bottom: 10px;
+}
+
+#app > p {
+  color: #999;
+  margin-bottom: 25px;
+}
+
+.camera-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #151b2b;
+  border: 1px solid #30384d;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+button {
+  margin-top: 25px;
+  padding: 13px 35px;
+  background: #6558f5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 15px;
+  color: #9da8bd;
+}
+
+
+
+#webcam,
+#output {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform: scaleX(-1);
+}
+
+#output {
+  pointer-events: none;
+}
+
+#gesture-label {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+
+  padding: 12px 20px;
+  background: rgba(0, 0, 0, 0.75);
+
+  color: #00ff99;
+  font-size: 22px;
+  font-weight: bold;
+  border-radius: 10px;
+  border: 1px solid #00ff99;
+  pointer-events: none;
+}
