@@ -159,7 +159,11 @@ startButton.addEventListener('click', async () => {
       (landmarks) => {
         const movement = movementDetector.update(landmarks);
         gestureLabel.textContent = movement;
+        if (movement === 'LEAN LEFT') {
+          playerController.moveLeft();
+        }
       }
+
     );
 
     status.textContent = 'Camera and body tracking active!';

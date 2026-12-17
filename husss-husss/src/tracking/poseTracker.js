@@ -89,6 +89,8 @@ export async function createPoseTracker(video, canvas, onPose) {
     }
 
 
+
+
     detectPose();
 
     return {
