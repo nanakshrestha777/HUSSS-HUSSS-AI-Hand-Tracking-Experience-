@@ -15,9 +15,16 @@ const canvas = document.getElementById('game-canvas');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10182a);
 scene.fog = new THREE.Fog(0x10182a, 20, 100);
-const player = createPlayer(scene);
-// Create camera
-const camera = new THREE.PerspectiveCamera(
+const playerController = createPlayer(scene);
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') {
+    playerController.moveLeft();
+  }
+
+  if (event.key === 'ArrowRight') {
+    playerController.moveRight();
+  }
+});const camera = new THREE.PerspectiveCamera(
   65,
   gameContainer.clientWidth / gameContainer.clientHeight,
   0.1,
@@ -112,7 +119,7 @@ for (const x of [-laneWidth / 2, laneWidth / 2]) {
 // Animation loop
 function animate() {
   requestAnimationFrame(animate);
-
+  playerController.update();
   renderer.render(scene, camera);
 }
 
