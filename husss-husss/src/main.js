@@ -3,6 +3,7 @@ import './style.css';
 import * as THREE from 'three';
 import { createPlayer} from './game/player.js'
 import { startCamera}  from './tracking/camera.js'
+import { createPoseTracker } from './tracking/poseTracker.js';
 // Game container and canvas
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -128,6 +129,9 @@ window.addEventListener('resize', () => {
 const video = document.getElementById('webcam');
 const startButton = document.getElementById('start-camera');
 const status = document.getElementById('status');
+const output = document.getElementById('output');
+
+let poseTracker = null;
 
 startButton.addEventListener('click', async () => {
   startButton.disabled = true;
@@ -135,9 +139,18 @@ startButton.addEventListener('click', async () => {
 
   try {
     await startCamera(video);
-    status.textContent = 'Camera connected successfully!';
+
+    status.textContent = 'Loading body tracking...';
+
+    poseTracker = await createPoseTracker(video, output);
+
+    status.textContent = 'Camera and body tracking active!';
+    startButton.textContent = 'TRACKING ACTIVE';
+
   } catch (error) {
-    status.textContent = 'Unable to start camera. Check permission.';
+    console.error('Tracking error:', error);
+
+    status.textContent = 'Could not start body tracking. Check console.';
     startButton.disabled = false;
   }
 });
