@@ -1,12 +1,14 @@
 
 import './style.css';
 import * as THREE from 'three';
-import { createPlayer} from './game/player.js'
-import { startCamera}  from './tracking/camera.js'
+import { createPlayer } from './game/player.js'
+import { startCamera } from './tracking/camera.js'
 import { createPoseTracker } from './tracking/poseTracker.js';
+import { createMovementDetector } from './tracking/movementDetector.js';
 // Game container and canvas
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
+
 
 
 // Create the Three.js scene
@@ -130,6 +132,8 @@ const video = document.getElementById('webcam');
 const startButton = document.getElementById('start-camera');
 const status = document.getElementById('status');
 const output = document.getElementById('output');
+const movementDetector = createMovementDetector();
+const gestureLabel = document.getElementById('gesture-label')
 
 let poseTracker = null;
 
@@ -142,7 +146,14 @@ startButton.addEventListener('click', async () => {
 
     status.textContent = 'Loading body tracking...';
 
-    poseTracker = await createPoseTracker(video, output);
+    poseTracker = await createPoseTracker(
+      video,
+      output,
+      (landmarks) => {
+        const movement = movementDetector.update(landmarks);
+        gestureLabel.textContent = movement;
+      }
+    );
 
     status.textContent = 'Camera and body tracking active!';
     startButton.textContent = 'TRACKING ACTIVE';
