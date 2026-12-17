@@ -40,8 +40,33 @@ export function createPlayer(scene) {
   player.add(rightLeg);
 
   player.position.set(0, 0, 3);
+  const laneWidth = 2.5;
+  let currentLane = 0; // mid lane value 
+
+  function moveLeft() {
+    currentLane = Math.max(-1, currentLane - 1);
+  }
+
+  function moveRight() {
+    currentLane = Math.min(1, currentLane + 1);
+  }
+
+  function update() {
+    const targetX = currentLane * laneWidth;
+
+    player.position.x = THREE.MathUtils.lerp(
+      player.position.x,
+      targetX,
+      0.15
+    );
+  }
 
   scene.add(player);
 
-  return player;
+  return {
+    player,
+    moveLeft,
+    moveRight,
+    update
+  };
 }

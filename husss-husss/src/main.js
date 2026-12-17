@@ -1,20 +1,30 @@
 
 import './style.css';
 import * as THREE from 'three';
-import { createPlayer} from './game/player.js'
-import { startCamera}  from './tracking/camera.js'
+import { createPlayer } from './game/player.js'
+import { startCamera } from './tracking/camera.js'
+import { createPoseTracker } from './tracking/poseTracker.js';
+import { createMovementDetector } from './tracking/movementDetector.js';
 // Game container and canvas
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
+
 
 
 // Create the Three.js scene
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x10182a);
 scene.fog = new THREE.Fog(0x10182a, 20, 100);
-const player = createPlayer(scene);
-// Create camera
-const camera = new THREE.PerspectiveCamera(
+const playerController = createPlayer(scene);
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') {
+    playerController.moveLeft();
+  }
+
+  if (event.key === 'ArrowRight') {
+    playerController.moveRight();
+  }
+});const camera = new THREE.PerspectiveCamera(
   65,
   gameContainer.clientWidth / gameContainer.clientHeight,
   0.1,
@@ -109,7 +119,7 @@ for (const x of [-laneWidth / 2, laneWidth / 2]) {
 // Animation loop
 function animate() {
   requestAnimationFrame(animate);
-
+  playerController.update();
   renderer.render(scene, camera);
 }
 
@@ -128,6 +138,11 @@ window.addEventListener('resize', () => {
 const video = document.getElementById('webcam');
 const startButton = document.getElementById('start-camera');
 const status = document.getElementById('status');
+const output = document.getElementById('output');
+const movementDetector = createMovementDetector();
+const gestureLabel = document.getElementById('gesture-label')
+
+let poseTracker = null;
 
 startButton.addEventListener('click', async () => {
   startButton.disabled = true;
@@ -135,9 +150,29 @@ startButton.addEventListener('click', async () => {
 
   try {
     await startCamera(video);
-    status.textContent = 'Camera connected successfully!';
+
+    status.textContent = 'Loading body tracking...';
+
+    poseTracker = await createPoseTracker(
+      video,
+      output,
+      (landmarks) => {
+        const movement = movementDetector.update(landmarks);
+        gestureLabel.textContent = movement;
+        if (movement === 'LEAN LEFT') {
+          playerController.moveLeft();
+        }
+      }
+
+    );
+
+    status.textContent = 'Camera and body tracking active!';
+    startButton.textContent = 'TRACKING ACTIVE';
+
   } catch (error) {
-    status.textContent = 'Unable to start camera. Check permission.';
+    console.error('Tracking error:', error);
+
+    status.textContent = 'Could not start body tracking. Check console.';
     startButton.disabled = false;
   }
 });
