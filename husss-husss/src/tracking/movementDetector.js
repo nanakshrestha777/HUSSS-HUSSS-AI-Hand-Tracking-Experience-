@@ -2,11 +2,15 @@
 export function createMovementDetector() {
   let baselineHipY = null;
   let baselineTorsoHeight = null;
+  let baselineHipX = null;
   let calibrationStartedAt = null;
 
   let currentMovement = 'CALIBRATING';
   let lastMovementTime = 0;
+  let previousMovement = 'STANDING';
 
+
+  
   const CALIBRATION_TIME = 2000;
   const MOVEMENT_COOLDOWN = 400;
 
@@ -35,7 +39,7 @@ export function createMovementDetector() {
       return 'BODY NOT CLEAR';
     }
 
-    const shoulderX = getCenter(leftShoulder.x, rightShoulder.x);
+    // const shoulderX = getCenter(leftShoulder.x, rightShoulder.x);
     const shoulderY = getCenter(leftShoulder.y, rightShoulder.y);
 
     const hipX = getCenter(leftHip.x, rightHip.x);
@@ -54,6 +58,7 @@ export function createMovementDetector() {
     if (baselineHipY === null) {
       baselineHipY = hipY;
       baselineTorsoHeight = torsoHeight;
+      baselineHipX = hipX;
     }
 
     const elapsed = performance.now() - calibrationStartedAt;
@@ -67,8 +72,8 @@ export function createMovementDetector() {
     }
 
     const hipMovement = (hipY - baselineHipY) / baselineTorsoHeight;
-    const leanMovement = (shoulderX - hipX) / baselineTorsoHeight;
-
+    // const leanMovement = (shoulderX - hipX) / baselineTorsoHeight;
+    const horizontalMovement = (hipX - baselineHipX) / baselineTorsoHeight;
     let detectedMovement = 'STANDING';
 
     if (hipMovement > 0.20) {
@@ -77,20 +82,21 @@ export function createMovementDetector() {
     else if (hipMovement < -0.15) {
       detectedMovement = 'JUMP';
     }
-    else if (leanMovement < -0.18) {
-      detectedMovement = 'LEAN LEFT';
+    else if (horizontalMovement < -0.15) {
+      detectedMovement = 'MOVE LEFT';
     }
-    else if (leanMovement > 0.18) {
-      detectedMovement = 'LEAN RIGHT';
+    else if (horizontalMovement > 0.15) {
+      detectedMovement = 'MOVE RIGHT';
     }
 
     const now = performance.now();
 
     if (
-      detectedMovement !== currentMovement &&
+      detectedMovement !== previousMovement &&
       now - lastMovementTime > MOVEMENT_COOLDOWN
     ) {
       currentMovement = detectedMovement;
+      previousMovement = detectedMovement;
       lastMovementTime = now;
     }
 
