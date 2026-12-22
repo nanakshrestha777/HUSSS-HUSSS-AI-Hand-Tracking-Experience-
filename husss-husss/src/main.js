@@ -143,6 +143,7 @@ const movementDetector = createMovementDetector();
 const gestureLabel = document.getElementById('gesture-label')
 
 let poseTracker = null;
+let lastHandledMovement = 'STANDING';
 
 startButton.addEventListener('click', async () => {
   startButton.disabled = true;
@@ -159,9 +160,13 @@ startButton.addEventListener('click', async () => {
       (landmarks) => {
         const movement = movementDetector.update(landmarks);
         gestureLabel.textContent = movement;
-        if (movement === 'LEAN LEFT') {
+        if (movement === 'MOVE LEFT') {
           playerController.moveLeft();
         }
+        if (movement === 'MOVE RIGHT') {
+          playerController.moveRight();
+        }
+        lastHandledMovement = movement;
       }
 
     );

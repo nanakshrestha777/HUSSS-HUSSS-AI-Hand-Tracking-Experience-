@@ -49,6 +49,7 @@ export function createPlayer(scene) {
 
   function moveRight() {
     currentLane = Math.min(1, currentLane + 1);
+    console.log('Current lane:', currentLane);
   }
 
   function update() {
